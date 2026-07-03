@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff
+
+      - name: Lint with ruff
+        run: ruff check . --exit-zero
+
+      - name: Compile check (catch syntax errors)
+        run: |
+          python -m py_compile mcp_server/k8s_mcp_server.py
+          python -m py_compile rag/ingest.py
+          python -m py_compile rag/query.py
+          python -m py_compile agent/agent.py
+          python -m py_compile app/streamlit_app.py
